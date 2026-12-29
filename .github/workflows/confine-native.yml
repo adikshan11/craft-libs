@@ -1,0 +1,36 @@
+name: Confine native checks
+on:
+  push:
+    branches: [ci-confine-windows]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Confine / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Rust
+        run: rustup update stable
+      - name: Enable symbolic-link fixtures
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Force
+          New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Name AllowDevelopmentWithoutDevLicense -Value 1 -PropertyType DWord -Force
+      - name: Lint
+        run: cargo +stable clippy --locked -p craft-win32 -p craft-confine --all-targets -- -D warnings
+      - name: Native test suite
+        run: cargo +stable test --locked -p craft-confine
+      - name: Install coverage tools
+        if: runner.os == 'Linux'
+        run: |
+          rustup component add llvm-tools-preview --toolchain stable
+          cargo +stable install cargo-llvm-cov --locked
+      - name: Report Linux coverage
+        if: runner.os == 'Linux'
+        run: cargo +stable llvm-cov --locked -p craft-confine --fail-under-lines 85
