@@ -14,6 +14,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cdf6ae10734e8961c18762f59f74332f9102573c
+      - name: Verify feature revision
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = cdf6ae10734e8961c18762f59f74332f9102573c
       - name: Install Rust
         run: rustup update stable
       - name: Enable symbolic-link fixtures
@@ -26,11 +31,14 @@ jobs:
         run: cargo +stable clippy --locked -p craft-win32 -p craft-confine --all-targets -- -D warnings
       - name: Native test suite
         run: cargo +stable test --locked -p craft-confine
-      - name: Install coverage tools
+      - name: Install coverage component
         if: runner.os == 'Linux'
-        run: |
-          rustup component add llvm-tools-preview --toolchain stable
-          cargo +stable install cargo-llvm-cov --locked
+        run: rustup component add llvm-tools-preview --toolchain stable
+      - name: Install coverage runner
+        if: runner.os == 'Linux'
+        uses: step-security/taiki-e-install-action@2918670274e9ac3f5d8d56832c877ff0aaf089e4
+        with:
+          tool: cargo-llvm-cov
       - name: Report Linux coverage
         if: runner.os == 'Linux'
         run: cargo +stable llvm-cov --locked -p craft-confine --fail-under-lines 85
