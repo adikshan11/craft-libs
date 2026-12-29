@@ -15,10 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 91dbba69ca3efa19965bc047bc15016be3c619a1
+          ref: 047cbe0f5fd954c0c46d216c16090ec44040e620
       - name: Verify feature revision
         shell: bash
-        run: test "$(git rev-parse HEAD)" = 91dbba69ca3efa19965bc047bc15016be3c619a1
+        run: test "$(git rev-parse HEAD)" = 047cbe0f5fd954c0c46d216c16090ec44040e620
       - name: Install Rust
         run: rustup update stable
       - name: Enable symbolic-link fixtures
