@@ -1,0 +1,17 @@
+name: Confine junction probe
+on:
+  push:
+    branches: [ci-probe-compile-rerun]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: Junction probe / windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Rust
+        run: rustup update stable
+      - name: Junction probe
+        run: cargo +stable test --locked -p craft-win32 --test it -- --exact confine::a_junction_set_on_a_held_directory_cannot_send_a_new_file_outside_the_root --nocapture
