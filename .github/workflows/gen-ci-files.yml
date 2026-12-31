@@ -2,6 +2,8 @@ name: Generate CI files
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ci-confine-generated-files]
 
 permissions:
   contents: read
