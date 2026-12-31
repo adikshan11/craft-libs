@@ -1,0 +1,50 @@
+name: Confine native checks
+on:
+  push:
+    branches: [ci-confine-rename-guard]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Confine / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0692ffa830cc9a38dc84b0ab12a7a5cb0261c734
+      - name: Verify feature revision
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = 0692ffa830cc9a38dc84b0ab12a7a5cb0261c734
+      - name: Install Rust
+        run: rustup update stable
+      - name: Enable symbolic-link fixtures
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Force
+          New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Name AllowDevelopmentWithoutDevLicense -Value 1 -PropertyType DWord -Force
+      - name: FreeBSD cross clippy
+        if: runner.os == 'Linux'
+        run: rustup target add x86_64-unknown-freebsd --toolchain stable && cargo +stable clippy --locked -p craft-confine --target x86_64-unknown-freebsd --all-targets -- -D warnings
+      - name: Lint
+        run: cargo +stable clippy --locked -p craft-win32 -p craft-confine --all-targets -- -D warnings
+      - name: Native test suite
+        run: cargo +stable test --locked -p craft-confine -- --nocapture
+      - name: Windows held-folder rename test
+        if: runner.os == 'Windows'
+        run: cargo +stable test --locked -p craft-win32 --test it -- --exact confine::a_held_directory_cannot_be_renamed_while_open --nocapture
+      - name: Install coverage component
+        if: runner.os == 'Linux'
+        run: rustup component add llvm-tools-preview --toolchain stable
+      - name: Install coverage runner
+        if: runner.os == 'Linux'
+        uses: step-security/taiki-e-install-action@2918670274e9ac3f5d8d56832c877ff0aaf089e4
+        with:
+          tool: cargo-llvm-cov
+      - name: Report Linux coverage
+        if: runner.os == 'Linux'
+        run: cargo +stable llvm-cov --locked -p craft-confine --fail-under-lines 85
