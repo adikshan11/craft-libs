@@ -36,7 +36,7 @@ jobs:
         run: cargo +stable test --locked -p craft-confine -- --nocapture
       - name: Windows held-folder rename test
         if: runner.os == 'Windows'
-        run: cargo +stable test --locked -p craft-win32 --test it a_held_directory_cannot_be_renamed_while_open -- --exact --nocapture
+        run: cargo +stable test --locked -p craft-win32 --test it -- --exact confine::a_held_directory_cannot_be_renamed_while_open --nocapture
       - name: Install coverage component
         if: runner.os == 'Linux'
         run: rustup component add llvm-tools-preview --toolchain stable
