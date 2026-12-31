@@ -3,7 +3,7 @@ name: Generate CI files
 on:
   workflow_dispatch:
   push:
-    branches: [ci-confine-generated-files]
+    branches: [ci-confine-generated-files, ci-confine-regenerate-files]
 
 permissions:
   contents: read
