@@ -2,7 +2,7 @@ name: Workspace
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-confine-main-merge]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
