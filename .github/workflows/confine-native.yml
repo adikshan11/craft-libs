@@ -1,7 +1,7 @@
 name: Confine native checks
 on:
   push:
-    branches: [ci-confine-rename-guard]
+    branches: [ci-confine-rename-check]
 permissions:
   contents: read
 jobs:
