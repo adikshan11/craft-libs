@@ -1,0 +1,47 @@
+name: Confine native checks
+on:
+  push:
+    branches: [ci-confine-merged-head]
+permissions:
+  contents: read
+jobs:
+  native:
+    name: Confine / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 086c0cecfa474469b4163124e2c4fb10ecadc5b7
+      - name: Verify feature revision
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = 086c0cecfa474469b4163124e2c4fb10ecadc5b7
+      - name: Install Rust
+        run: rustup update stable
+      - name: Enable symbolic-link fixtures
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Force
+          New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -Name AllowDevelopmentWithoutDevLicense -Value 1 -PropertyType DWord -Force
+      - name: FreeBSD cross clippy
+        if: runner.os == 'Linux'
+        run: rustup target add x86_64-unknown-freebsd --toolchain stable && cargo +stable clippy --locked -p craft-confine --target x86_64-unknown-freebsd --all-targets -- -D warnings
+      - name: Lint
+        run: cargo +stable clippy --locked -p craft-win32 -p craft-confine --all-targets -- -D warnings
+      - name: Native test suite
+        run: cargo +stable test --locked -p craft-confine -- --nocapture
+      - name: Install coverage component
+        if: runner.os == 'Linux'
+        run: rustup component add llvm-tools-preview --toolchain stable
+      - name: Install coverage runner
+        if: runner.os == 'Linux'
+        uses: step-security/taiki-e-install-action@2918670274e9ac3f5d8d56832c877ff0aaf089e4
+        with:
+          tool: cargo-llvm-cov
+      - name: Report Linux coverage
+        if: runner.os == 'Linux'
+        run: cargo +stable llvm-cov --locked -p craft-confine --fail-under-lines 85
