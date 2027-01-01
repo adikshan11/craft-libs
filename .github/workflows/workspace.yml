@@ -2,7 +2,7 @@ name: Workspace
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-windows-chained-junctions]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:

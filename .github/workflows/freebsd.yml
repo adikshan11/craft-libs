@@ -3,7 +3,7 @@ name: FreeBSD
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, ci-windows-chained-junctions]
     paths: &paths
       - 'crates/atomic/**'
       - 'crates/cloud-local/**'
