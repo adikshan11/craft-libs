@@ -3,7 +3,7 @@ name: FreeBSD
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, ci-confine-refused-writes]
     paths: &paths
       - 'crates/atomic/**'
       - 'crates/cloud-local/**'
